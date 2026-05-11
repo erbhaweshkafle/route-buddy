@@ -12,8 +12,22 @@ export const openApiDocument = {
   info: {
     title: 'Routing Buddy API',
     version: '0.1.0',
-    description:
-      'Logistics SaaS API: authentication, parcel scanning, route optimization, subscriptions, ads, analytics, admin.',
+    description: [
+      'Logistics SaaS API: authentication, parcel scanning, route optimization,',
+      'subscriptions, ads, analytics, admin.',
+      '',
+      '## Versioning & deprecation',
+      '',
+      '- Base path is `/api/v1`. Additive changes ship here; breaking changes',
+      '  require `/api/v2` running alongside `/api/v1`.',
+      '- Deprecated endpoints emit `Deprecation: true`, `Sunset: <HTTP-date>`,',
+      '  and `Link; rel="successor-version"` headers (RFC 8594 / IETF',
+      '  Deprecation draft). Minimum dual-run window is 90 days.',
+      '- Clients MUST ignore unknown response fields and enum values.',
+      '- DTOs and error codes live in `@route-buddy/contracts` (currently',
+      '  frozen at `0.1.0` for the mobile + admin build-out).',
+      '- Full policy: `docs/api-versioning.md`.',
+    ].join('\n'),
   },
   servers: [
     { url: 'http://localhost:8080/api/v1', description: 'Local dev (via Nginx)' },
