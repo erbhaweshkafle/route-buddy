@@ -121,6 +121,18 @@ echo; echo "=== [18] X-Request-ID header ==="
 RID=$(curl -s -D- -o /dev/null http://127.0.0.1:4000/api/v1/subscriptions/plans | tr -d '\r' | grep -i 'x-request-id:')
 [ -n "$RID" ] && pass "X-Request-ID header: $RID" || fail "no X-Request-ID"
 
+echo; echo "=== [19] X-Correlation-ID header alias ==="
+CID=$(curl -s -D- -o /dev/null http://127.0.0.1:4000/api/v1/subscriptions/plans | tr -d '\r' | grep -i 'x-correlation-id:')
+[ -n "$CID" ] && pass "X-Correlation-ID header: $CID" || fail "no X-Correlation-ID"
+
+echo; echo "=== [20] OpenAPI spec served ==="
+OAI=$(curl -s http://127.0.0.1:4000/api/v1/docs/openapi.json | python3 -c "import sys,json;d=json.load(sys.stdin);print(d.get('openapi','?'))" 2>/dev/null || echo '')
+check "openapi version" "3.1.0" "$OAI"
+
+echo; echo "=== [21] Swagger UI ==="
+UI_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:4000/api/v1/docs/)
+check "swagger ui status" "200" "$UI_CODE"
+
 echo; echo "============================="
 echo "PASSED=$PASSED  FAILED=$FAILED"
 echo "============================="
