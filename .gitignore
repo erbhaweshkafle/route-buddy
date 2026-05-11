@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build output
+dist/
+build/
+out/
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Env
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Coverage / test
+coverage/
+.nyc_output/
+
+# Expo / React Native
+.expo/
+.expo-shared/
+web-build/
+
+# OSRM data (large binaries — produced at infra setup time)
+infra/osrm/data/*
+!infra/osrm/data/.gitkeep
+
+# Docker volumes (if mounted locally)
+infra/volumes/

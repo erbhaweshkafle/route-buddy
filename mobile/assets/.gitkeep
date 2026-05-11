@@ -1,0 +1,3 @@
+# Icons (icon.png, splash.png, adaptive-icon.png, favicon.png) dropped by
+# design. Until then Expo falls back to defaults. The app.config.ts still
+# references these paths so swapping in real images is just drop-in.
