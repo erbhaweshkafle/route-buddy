@@ -35,6 +35,27 @@ const EnvSchema = z.object({
   // Rate limiting
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(60_000),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(100),
+
+  // ── Auth ──────────────────────────────────────────────
+  // Secrets are required. In dev the compose env provides them.
+  JWT_ACCESS_SECRET: z.string().min(16, 'JWT_ACCESS_SECRET must be >=16 chars'),
+  JWT_REFRESH_SECRET: z.string().min(16, 'JWT_REFRESH_SECRET must be >=16 chars'),
+  JWT_ACCESS_TTL: z.string().default('15m'),
+  JWT_REFRESH_TTL: z.string().default('7d'),
+
+  // ── Twilio (OTP via Verify) — OPTIONAL. Missing = stub mode ──
+  TWILIO_ACCOUNT_SID: z.string().optional(),
+  TWILIO_AUTH_TOKEN: z.string().optional(),
+  TWILIO_VERIFY_SID: z.string().optional(),
+
+  // ── Google OAuth — OPTIONAL. Missing = stub mode ──
+  GOOGLE_OAUTH_CLIENT_ID: z.string().optional(),
+  GOOGLE_OAUTH_CLIENT_SECRET: z.string().optional(),
+
+  // ── Stripe — OPTIONAL. Missing = stub mode ──
+  STRIPE_SECRET_KEY: z.string().optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().optional(),
+  STRIPE_PRICE_PREMIUM_MONTHLY: z.string().optional(),
 });
 
 const parsed = EnvSchema.safeParse(process.env);
@@ -56,6 +77,12 @@ export const env = {
   corsOrigins: raw.CORS_ORIGINS.split(',')
     .map((o) => o.trim())
     .filter(Boolean),
+  // Per-provider "is configured?" flags consumed by service factories.
+  providers: {
+    twilio: Boolean(raw.TWILIO_ACCOUNT_SID && raw.TWILIO_AUTH_TOKEN && raw.TWILIO_VERIFY_SID),
+    google: Boolean(raw.GOOGLE_OAUTH_CLIENT_ID),
+    stripe: Boolean(raw.STRIPE_SECRET_KEY),
+  },
 } as const;
 
 export type Env = typeof env;

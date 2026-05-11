@@ -9,7 +9,7 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { notFound } from './middleware/notFound.js';
 import { defaultRateLimiter } from './middleware/rateLimit.js';
 import { requestIdMiddleware } from './middleware/requestContext.js';
-import { healthRouter } from './modules/health/health.routes.js';
+import { buildApiRouter } from './routes.js';
 
 /**
  * Builds the Express app. Kept separate from server.ts so it's unit-testable
@@ -46,8 +46,8 @@ export function createApp(): Express {
   // replace or stack stricter limiters on sensitive endpoints (e.g. /auth).
   app.use(env.API_PREFIX, defaultRateLimiter);
 
-  // Feature routers
-  app.use(`${env.API_PREFIX}/health`, healthRouter);
+  // Module routers
+  app.use(env.API_PREFIX, buildApiRouter());
 
   // 404 + error handling MUST be last
   app.use(notFound);
