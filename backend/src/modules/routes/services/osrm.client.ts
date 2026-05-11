@@ -45,13 +45,24 @@ export const osrmClient = {
     }
 
     const coordPath = coords.map(([lng, lat]) => `${lng},${lat}`).join(';');
-    const query = {
-      source: 'first',
-      destination: options.returnToStart ? 'last' : 'any',
-      roundtrip: options.returnToStart ? 'true' : 'false',
-      geometries: 'polyline',
-      overview: 'full',
-    };
+    // OSRM /trip combinations:
+    //  - roundtrip=true  → visit all stops, return to start
+    //  - roundtrip=false → requires both source=first and destination=last
+    // "any" destination is only valid with roundtrip=true, so we pin accordingly.
+    const query = options.returnToStart
+      ? {
+          roundtrip: 'true',
+          source: 'first',
+          geometries: 'polyline',
+          overview: 'full',
+        }
+      : {
+          roundtrip: 'false',
+          source: 'first',
+          destination: 'last',
+          geometries: 'polyline',
+          overview: 'full',
+        };
 
     try {
       const { data } = await http.get<OsrmTripResponse>(`/trip/v1/driving/${coordPath}`, {

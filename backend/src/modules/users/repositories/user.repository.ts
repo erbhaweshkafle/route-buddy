@@ -67,7 +67,16 @@ export class UserRepository extends BaseRepository<UserDoc> {
       stripeCustomerId?: string;
     }
   ): Promise<UserDoc | null> {
-    return UserModel.findByIdAndUpdate(userId, { $set: update }, { new: true }).exec();
+    // Map the caller-friendly keys onto the actual schema field names.
+    // Without this mapping, Mongoose silently drops unknown keys in strict mode.
+    const $set: Record<string, unknown> = {
+      subscriptionPlan: update.plan,
+      subscriptionStatus: update.status,
+    };
+    if (update.trialStartDate !== undefined) $set.trialStartDate = update.trialStartDate;
+    if (update.trialEndDate !== undefined) $set.trialEndDate = update.trialEndDate;
+    if (update.stripeCustomerId !== undefined) $set.stripeCustomerId = update.stripeCustomerId;
+    return UserModel.findByIdAndUpdate(userId, { $set }, { new: true }).exec();
   }
 
   async touchLastLogin(userId: string): Promise<void> {

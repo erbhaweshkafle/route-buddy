@@ -66,12 +66,14 @@ services:
       start_period: 10s
 
   osrm:
-    # Pinned to the widely-used stable tag. The MLD pipeline is assumed;
-    # run infra/osrm/prepare.sh on the host BEFORE `docker compose up`.
-    image: osrm/osrm-backend:v5.27.1
+    # Pinned to a stable published tag on Docker Hub. The CH pipeline is used
+    # because we rely on OSRM's /trip endpoint for stop optimization, and
+    # /trip is only implemented for contraction-hierarchies. Run
+    # infra/osrm/prepare.sh on the host BEFORE `docker compose up`.
+    image: osrm/osrm-backend:v5.25.0
     restart: unless-stopped
     command: >
-      osrm-routed --algorithm mld
+      osrm-routed --algorithm ch
       --max-matching-size 1000
       --max-trip-size 1000
       --max-table-size 500
@@ -80,9 +82,14 @@ services:
       - ./osrm/data:/data:ro
     ports:
       - "5000:5000" # dev only; nginx doesn't proxy OSRM publicly
+    # OSRM 5.25 does not expose a dedicated /health endpoint; use a cheap
+    # /nearest call against a Maryland coordinate (Annapolis ~38.978,-76.492).
     healthcheck:
-      # /health is provided by osrm-routed >= 5.27
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:5000/health"]
+      test:
+        - CMD
+        - wget
+        - -qO-
+        - "http://127.0.0.1:5000/nearest/v1/driving/-76.492,38.978"
       interval: 20s
       timeout: 5s
       retries: 5

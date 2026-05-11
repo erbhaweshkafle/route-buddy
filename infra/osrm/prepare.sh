@@ -11,7 +11,7 @@ set -euo pipefail
 
 REGION="maryland"
 PBF_URL="https://download.geofabrik.de/north-america/us/${REGION}-latest.osm.pbf"
-OSRM_IMAGE="osrm/osrm-backend:v5.27.1"
+OSRM_IMAGE="osrm/osrm-backend:v5.25.0"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DATA_DIR="${SCRIPT_DIR}/data"
@@ -19,15 +19,16 @@ DATA_DIR="${SCRIPT_DIR}/data"
 mkdir -p "${DATA_DIR}"
 cd "${DATA_DIR}"
 
-if [[ -f "${REGION}-latest.osrm.mldgr" ]]; then
+# The CH pipeline produces *.osrm.hsgr as its final artifact. We skip rebuilds
+# when that file already exists.
+if [[ -f "${REGION}-latest.osrm.hsgr" ]]; then
   echo "[osrm] Graph already built at ${DATA_DIR}/${REGION}-latest.osrm.* — skipping."
-  echo "[osrm] Delete the .osrm files if you want to rebuild."
+  echo "[osrm] Delete the .osrm* files if you want to rebuild."
   exit 0
 fi
 
 if [[ ! -f "${REGION}-latest.osm.pbf" ]]; then
   echo "[osrm] Downloading ${REGION}-latest.osm.pbf …"
-  # -L follow redirects, --fail on HTTP errors
   curl -L --fail -o "${REGION}-latest.osm.pbf" "${PBF_URL}"
 fi
 
@@ -41,11 +42,8 @@ run_osrm() {
 echo "[osrm] extract …"
 run_osrm osrm-extract -p /opt/car.lua "/data/${REGION}-latest.osm.pbf"
 
-echo "[osrm] partition …"
-run_osrm osrm-partition "/data/${REGION}-latest.osrm"
-
-echo "[osrm] customize …"
-run_osrm osrm-customize "/data/${REGION}-latest.osrm"
+echo "[osrm] contract (CH pipeline — required for /trip endpoint) …"
+run_osrm osrm-contract "/data/${REGION}-latest.osrm"
 
 echo "[osrm] done. Files in ${DATA_DIR}:"
 ls -lh "${DATA_DIR}" | awk '{print "  " $0}'

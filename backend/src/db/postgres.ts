@@ -1,4 +1,5 @@
-import { Pool } from 'pg';
+import pg from 'pg';
+const { Pool } = pg;
 import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
 

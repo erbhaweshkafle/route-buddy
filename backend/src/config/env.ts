@@ -14,7 +14,10 @@ const EnvSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4000),
   API_PREFIX: z.string().startsWith('/').default('/api/v1'),
   CORS_ORIGINS: z.string().default(''), // comma-separated
-  LOG_LEVEL: z.enum(['error', 'warn', 'info', 'http', 'debug']).default('info'),
+  LOG_LEVEL: z.preprocess(
+    (v) => (typeof v === 'string' ? v.toLowerCase() : v),
+    z.enum(['error', 'warn', 'info', 'http', 'debug'])
+  ).default('info'),
 
   // Mongo
   MONGO_URI: z.string().min(1, 'MONGO_URI is required'),
