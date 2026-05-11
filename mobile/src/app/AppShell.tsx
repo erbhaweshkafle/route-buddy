@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider as ReduxProvider } from 'react-redux';
 
 import { store } from '../store/index.js';
+import { startSyncManager, stopSyncManager } from '../sync/SyncManager.js';
 import { colors } from '../theme/colors.js';
 import { APIProvider } from './providers/APIProvider.js';
 import { AuthProvider } from './providers/AuthProvider.js';
@@ -13,13 +14,14 @@ import { ThemeProvider } from './providers/ThemeProvider.js';
 
 /**
  * Provider composition order matters.
- *   GestureHandlerRootView         — must wrap *everything*
- *     SafeAreaProvider             — must wrap anything using safe areas
- *       ReduxProvider              — stores dispatch/select
- *         ThemeProvider            — pure; depends on nothing
- *           APIProvider            — exposes typed endpoints
- *             AuthProvider         — depends on store + api; drives state machine
- *               <children>
+ *   GestureHandlerRootView       — must wrap *everything*
+ *     SafeAreaProvider           — anything using safe areas
+ *       ReduxProvider            — stores dispatch/select
+ *         ThemeProvider          — pure; depends on nothing
+ *           APIProvider          — exposes typed endpoints
+ *             AuthProvider       — drives auth state machine
+ *               SyncBootstrapper — starts the offline sync manager
+ *                 <children>
  */
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -30,7 +32,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <ReduxProvider store={store}>
             <ThemeProvider>
               <APIProvider>
-                <AuthProvider>{children}</AuthProvider>
+                <AuthProvider>
+                  <SyncBootstrapper>{children}</SyncBootstrapper>
+                </AuthProvider>
               </APIProvider>
             </ThemeProvider>
           </ReduxProvider>
@@ -38,6 +42,14 @@ export function AppShell({ children }: { children: ReactNode }) {
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
+}
+
+function SyncBootstrapper({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    startSyncManager();
+    return () => stopSyncManager();
+  }, []);
+  return <>{children}</>;
 }
 
 const styles = StyleSheet.create({

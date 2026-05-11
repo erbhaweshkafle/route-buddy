@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AppButton } from '../../components/AppButton.js';
@@ -11,6 +11,8 @@ import { ScreenContainer } from '../../components/ScreenContainer.js';
 import { SectionTitle } from '../../components/SectionTitle.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useAuthMethods } from '../../app/providers/AuthProvider.js';
+import { useSyncStatus } from '../../hooks/useSyncStatus.js';
+import { setPretendOffline, kickSync } from '../../sync/SyncManager.js';
 import { colors } from '../../theme/colors.js';
 import { spacing } from '../../theme/spacing.js';
 import { formatPlanLabel } from '../../utils/format.js';
@@ -20,7 +22,9 @@ export function ProfileScreen() {
   const { user } = useAuth();
   const authMethods = useAuthMethods();
   const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
+  const sync = useSyncStatus();
   const [loggingOut, setLoggingOut] = useState(false);
+  const [pretend, setPretend] = useState(sync.pretendOffline);
 
   if (!user) return null;
 
@@ -40,6 +44,11 @@ export function ProfileScreen() {
         },
       },
     ]);
+  }
+
+  function togglePretendOffline(value: boolean) {
+    setPretend(value);
+    setPretendOffline(value);
   }
 
   return (
@@ -84,6 +93,46 @@ export function ProfileScreen() {
             label="Member since"
             value={new Date(user.createdAt).toLocaleDateString()}
           />
+        </AppCard>
+
+        <SectionTitle title="Sync" />
+        <AppCard padded={false}>
+          <View style={styles.syncRow}>
+            <View style={styles.syncRowLeft}>
+              <AppText variant="bodyStrong">Status</AppText>
+              <AppText variant="caption" secondary>
+                {sync.online ? 'Online' : 'Offline'}
+                {sync.queued > 0 ? ` • ${sync.queued} queued` : ''}
+                {sync.pendingCount > 0 ? ` • ${sync.pendingCount} optimistic` : ''}
+              </AppText>
+            </View>
+            {sync.queued > 0 ? (
+              <AppButton
+                label="Sync now"
+                variant="secondary"
+                fullWidth={false}
+                onPress={() => void kickSync()}
+              />
+            ) : (
+              <Badge label={sync.online ? 'Live' : 'Paused'} tone={sync.online ? 'success' : 'warning'} />
+            )}
+          </View>
+          <Divider />
+          <View style={styles.syncRow}>
+            <View style={styles.syncRowLeft}>
+              <AppText variant="bodyStrong">Pretend offline</AppText>
+              <AppText variant="caption" secondary>
+                Demo mode — blocks outbound calls without disabling Wi-Fi.
+              </AppText>
+            </View>
+            <Switch
+              value={pretend}
+              onValueChange={togglePretendOffline}
+              trackColor={{ false: colors.border, true: colors.accent }}
+              thumbColor={colors.card}
+              ios_backgroundColor={colors.border}
+            />
+          </View>
         </AppCard>
 
         <SectionTitle title="Subscription" />
@@ -153,6 +202,15 @@ const styles = StyleSheet.create({
   },
   rowValue: { flexShrink: 1, marginLeft: spacing.md, textAlign: 'right' },
   divider: { height: 1, backgroundColor: colors.border, marginHorizontal: spacing.lg },
+
+  syncRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+  },
+  syncRowLeft: { flex: 1, marginRight: spacing.md },
 
   footer: {
     marginTop: spacing.xxl,

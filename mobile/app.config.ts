@@ -36,7 +36,17 @@ const config: ExpoConfig = {
     bundler: 'metro',
     favicon: './assets/favicon.png',
   },
-  plugins: ['expo-secure-store'],
+  plugins: [
+    'expo-secure-store',
+    [
+      'expo-camera',
+      {
+        cameraPermission:
+          'Routing Buddy needs the camera to scan shipping-label barcodes.',
+        recordAudioAndroid: false,
+      },
+    ],
+  ],
   experiments: {
     typedRoutes: false,
   },

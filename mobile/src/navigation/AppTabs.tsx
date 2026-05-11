@@ -1,7 +1,9 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { StyleSheet, View } from 'react-native';
 import { HomeScreen } from '../screens/home/HomeScreen.js';
+import { ParcelsListScreen } from '../screens/parcels/ParcelsListScreen.js';
 import { ProfileScreen } from '../screens/profile/ProfileScreen.js';
+import { ScanScreen } from '../screens/scan/ScanScreen.js';
 import { colors } from '../theme/colors.js';
 import { AppText } from '../components/AppText.js';
 import type { AppTabParamList } from './types.js';
@@ -13,7 +15,7 @@ function TabIcon({ focused, label }: { focused: boolean; label: string }) {
     <View style={styles.icon}>
       <AppText
         variant="caption"
-        style={{ color: focused ? colors.accent : colors.textMuted, fontSize: 18 }}
+        style={{ color: focused ? colors.accent : colors.textMuted, fontSize: 20 }}
       >
         {label}
       </AppText>
@@ -31,7 +33,7 @@ export function AppTabs() {
         tabBarStyle: {
           backgroundColor: colors.card,
           borderTopColor: colors.border,
-          height: 64,
+          height: 68,
           paddingBottom: 8,
           paddingTop: 6,
         },
@@ -44,6 +46,22 @@ export function AppTabs() {
         options={{
           tabBarLabel: 'Home',
           tabBarIcon: ({ focused }) => <TabIcon focused={focused} label="⌂" />,
+        }}
+      />
+      <Tab.Screen
+        name="Scan"
+        component={ScanScreen}
+        options={{
+          tabBarLabel: 'Scan',
+          tabBarIcon: ({ focused }) => <TabIcon focused={focused} label="▣" />,
+        }}
+      />
+      <Tab.Screen
+        name="Parcels"
+        component={ParcelsListScreen}
+        options={{
+          tabBarLabel: 'Parcels',
+          tabBarIcon: ({ focused }) => <TabIcon focused={focused} label="▦" />,
         }}
       />
       <Tab.Screen
