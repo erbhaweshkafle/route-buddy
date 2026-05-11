@@ -8,6 +8,7 @@ import { env } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { notFound } from './middleware/notFound.js';
 import { defaultRateLimiter } from './middleware/rateLimit.js';
+import { requestIdMiddleware } from './middleware/requestContext.js';
 import { healthRouter } from './modules/health/health.routes.js';
 
 /**
@@ -19,6 +20,10 @@ export function createApp(): Express {
 
   // Trust the first proxy hop (Nginx) so req.ip reflects the real client.
   app.set('trust proxy', 1);
+
+  // Assign/propagate X-Request-ID and seed the per-request ALS context.
+  // Must come before any middleware that logs.
+  app.use(requestIdMiddleware);
 
   // Security & infra
   app.use(helmet());

@@ -1,13 +1,15 @@
 import type { Response } from 'express';
 
 /**
- * Standard response envelopes. Every controller should return through these
- * helpers to guarantee a consistent shape across all endpoints.
+ * Standard response envelopes.
  *
  * Success:
  *   { success: true, data, message }
  * Error:
- *   { success: false, error, message }
+ *   { success: false, error, message, details? }
+ *
+ * Controllers should only return via ok() / fail() (or let errors bubble
+ * to the error middleware). This guarantees a uniform shape.
  */
 
 export interface SuccessBody<T> {
@@ -20,6 +22,7 @@ export interface ErrorBody {
   success: false;
   error: string;
   message: string;
+  details?: unknown;
 }
 
 export function ok<T>(res: Response, data: T, message = 'OK', status = 200): Response {
@@ -27,7 +30,14 @@ export function ok<T>(res: Response, data: T, message = 'OK', status = 200): Res
   return res.status(status).json(body);
 }
 
-export function fail(res: Response, error: string, message: string, status = 400): Response {
+export function fail(
+  res: Response,
+  error: string,
+  message: string,
+  status = 400,
+  details?: unknown
+): Response {
   const body: ErrorBody = { success: false, error, message };
+  if (details !== undefined) body.details = details;
   return res.status(status).json(body);
 }
