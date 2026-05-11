@@ -12,6 +12,12 @@ adminRouter.get('/users', asyncHandler(adminController.listUsers));
 adminRouter.post('/users/:id/disable', asyncHandler(adminController.disableUser));
 adminRouter.post('/users/:id/enable', asyncHandler(adminController.enableUser));
 
+// Parcels
+adminRouter.get('/parcels', asyncHandler(adminController.listParcels));
+
+// Subscriptions
+adminRouter.get('/subscriptions', asyncHandler(adminController.listSubscriptions));
+
 // Ads CRUD
 adminRouter.get('/ads', asyncHandler(adminController.listAds));
 adminRouter.post('/ads', asyncHandler(adminController.createAd));
