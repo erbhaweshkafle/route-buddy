@@ -17,7 +17,7 @@ export class NominatimProvider implements GeocodingProvider {
         limit: 1,
       },
       headers: {
-        'User-Agent': 'RouteBuddy/1.0',
+        'User-Agent': 'RouteBuddy/1.0 (https://github.com/erbhaweshkafle/route-buddy)',
       },
     });
 

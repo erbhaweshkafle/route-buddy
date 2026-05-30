@@ -1,10 +1,24 @@
 import { Router, type Request, type Response } from 'express';
 import mongoose from 'mongoose';
-import { createClient } from 'redis';
+import { createClient, type RedisClientType } from 'redis';
 import pg from 'pg';
 import { config } from '../config/index.js';
 
 const router = Router();
+
+// Shared Postgres pool - reused across health check requests to avoid connection churn
+const pgPool = new pg.Pool({ connectionString: config.postgresUri, max: 2 });
+
+// Shared Redis client - reused across health check requests to avoid connection churn
+let redisClient: RedisClientType | null = null;
+
+async function getRedisClient(): Promise<RedisClientType> {
+  if (!redisClient || !redisClient.isOpen) {
+    redisClient = createClient({ url: config.redisUrl }) as RedisClientType;
+    await redisClient.connect();
+  }
+  return redisClient;
+}
 
 router.get('/', async (_req: Request, res: Response): Promise<void> => {
   const status: Record<string, string> = {
@@ -14,7 +28,7 @@ router.get('/', async (_req: Request, res: Response): Promise<void> => {
     redis: 'unknown',
   };
 
-  // Check MongoDB
+  // Check MongoDB (already uses shared mongoose connection)
   try {
     const mongoState = mongoose.connection.readyState;
     status.mongo = mongoState === 1 ? 'connected' : 'disconnected';
@@ -22,23 +36,18 @@ router.get('/', async (_req: Request, res: Response): Promise<void> => {
     status.mongo = 'error';
   }
 
-  // Check PostgreSQL
+  // Check PostgreSQL via shared pool
   try {
-    const client = new pg.Client({ connectionString: config.postgresUri });
-    await client.connect();
-    await client.query('SELECT 1');
-    await client.end();
+    await pgPool.query('SELECT 1');
     status.postgres = 'connected';
   } catch {
     status.postgres = 'disconnected';
   }
 
-  // Check Redis
+  // Check Redis via shared client
   try {
-    const redisClient = createClient({ url: config.redisUrl });
-    await redisClient.connect();
-    await redisClient.ping();
-    await redisClient.disconnect();
+    const client = await getRedisClient();
+    await client.ping();
     status.redis = 'connected';
   } catch {
     status.redis = 'disconnected';

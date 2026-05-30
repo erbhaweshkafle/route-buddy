@@ -11,6 +11,9 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// TODO: Add authentication middleware (e.g., JWT validation) before production launch.
+// All routes below are currently publicly accessible without any auth checks.
+
 // Routes
 app.use('/api/v1/parcels', parcelRoutes);
 app.use('/api/v1/users', userRoutes);

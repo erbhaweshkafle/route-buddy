@@ -21,6 +21,15 @@ export function detectCarrier(trackingNumber: string): CarrierInfo {
     };
   }
 
+  // 420 + 5-digit ZIP + additional digits => USPS (IMpb with routing prefix)
+  if (/^420\d{5}\d+$/.test(trimmed)) {
+    return {
+      carrier: 'USPS',
+      format: 'IMpb-routing',
+      confidence: 0.9,
+    };
+  }
+
   // 1Z prefix => UPS
   if (trimmed.toUpperCase().startsWith('1Z')) {
     return {
