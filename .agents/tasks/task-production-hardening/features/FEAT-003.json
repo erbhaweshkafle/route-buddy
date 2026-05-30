@@ -2,7 +2,7 @@
   "id": "FEAT-003",
   "type": "feat",
   "description": "Admin panel (React + Vite) with Source dropdown filter (All / Real / Demo) on Users, Parcels, Subscriptions pages",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Create admin/ directory with package.json (react, react-dom, vite, @vitejs/plugin-react, typescript, axios, react-router-dom deps), tsconfig.json (strict, jsx react-jsx), vite.config.ts",
     "Create admin/index.html as Vite entry point",
