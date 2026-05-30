@@ -1,0 +1,38 @@
+{
+  "id": "FEAT-004",
+  "type": "chore",
+  "description": "Infrastructure: production docker-compose with TLS nginx (certbot pattern), Mongo auth, Redis requirepass, resource limits; backup scripts; .env files; production .env template",
+  "status": "pending",
+  "steps": [
+    "Create infra/docker-compose.yml: Development compose with services: backend (Node.js), mongodb, postgres, redis, nginx (port 8080), osrm. Standard dev config without auth.",
+    "Create infra/docker-compose.prod.yml: Production override with TLS nginx (certbot pattern using volumes for /etc/letsencrypt and /var/www/certbot, certbot service for auto-renewal), Mongo with MONGO_INITDB_ROOT_USERNAME/PASSWORD, Redis with requirepass via command flag, resource limits (mem_limit, cpus) on all services, restart: unless-stopped on all.",
+    "Create infra/nginx/nginx.conf: Dev nginx config proxying /api/v1 to backend:4000",
+    "Create infra/nginx/nginx.prod.conf: Production nginx with SSL termination (listen 443 ssl, certificate paths /etc/letsencrypt/live/), HTTP->HTTPS redirect on port 80, proxy_pass to backend, security headers (X-Frame-Options, X-Content-Type-Options, HSTS)",
+    "Create infra/nginx/certbot-init.sh: Script to initialize certbot certificates (staging + production flags)",
+    "Create infra/backups/backup.sh: Bash script that runs pg_dump for Postgres and mongodump for MongoDB, compresses with gzip, stores in /backups/ with timestamp filename, removes backups older than 30 days",
+    "Create infra/backups/crontab: Cron schedule running backup.sh daily at 2 AM",
+    "Create infra/backups/Dockerfile: Alpine-based image with pg_dump, mongodump, and cron installed",
+    "Create .env.docker at repo root: Docker-specific env vars (MONGO_URI=mongodb://mongodb:27017/routebuddy, REDIS_URL=redis://redis:6379, POSTGRES_URI=postgresql://postgres:postgres@postgres:5432/routebuddy, GEOCODE_PROVIDER=nominatim). Include boot-time mode detection warning comment at top: '# WARNING: This file is for Docker Compose mode. If you are running locally, use .env.localhost instead.'",
+    "Create .env.localhost at repo root: Localhost env vars (MONGO_URI=mongodb://localhost:27017/routebuddy, REDIS_URL=redis://localhost:6379, POSTGRES_URI=postgresql://postgres:postgres@localhost:5432/routebuddy, GEOCODE_PROVIDER=stub). Include boot-time mode detection warning: '# WARNING: This file is for local development without Docker. If you are using Docker Compose, use .env.docker instead.'",
+    "Create .env.production.example at repo root: Template with all production vars commented/placeholder: MONGO_URI, MONGO_ROOT_USERNAME, MONGO_ROOT_PASSWORD, POSTGRES_URI, POSTGRES_PASSWORD, REDIS_URL, REDIS_PASSWORD, JWT_SECRET, DOMAIN, CERTBOT_EMAIL, GEOCODE_PROVIDER=nominatim, NOMINATIM_BASE_URL, STRIPE_SECRET_KEY, TWILIO_SID, TWILIO_TOKEN. Each with description comments.",
+    "Create backend/Dockerfile: Multi-stage build (builder stage with npm ci + tsc, production stage with node:22-alpine, copy dist/, npm ci --production, expose 4000)",
+    "Create admin/Dockerfile: Multi-stage build (builder with npm ci + vite build, production with nginx:alpine serving dist/)"
+  ],
+  "acceptance_criteria": [
+    "infra/docker-compose.yml defines all services (backend, mongodb, postgres, redis, nginx, osrm)",
+    "infra/docker-compose.prod.yml adds TLS nginx with certbot, Mongo auth, Redis requirepass, resource limits",
+    "Backup script handles both pg_dump and mongodump with timestamped compressed output and 30-day retention",
+    ".env.docker and .env.localhost each have boot-time mode detection warning comments at top",
+    ".env.production.example contains all required production variables with description comments",
+    "backend/Dockerfile is a valid multi-stage build targeting node:22-alpine",
+    "admin/Dockerfile is a valid multi-stage build with vite build + nginx:alpine"
+  ],
+  "verification": [
+    "Run: cat /projects/sandbox/route-buddy/infra/docker-compose.yml and verify valid YAML structure",
+    "Run: cat /projects/sandbox/route-buddy/infra/docker-compose.prod.yml and verify TLS, auth, limits are present",
+    "Run: cat /projects/sandbox/route-buddy/.env.docker | head -3 and verify warning comment",
+    "Run: cat /projects/sandbox/route-buddy/.env.localhost | head -3 and verify warning comment"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

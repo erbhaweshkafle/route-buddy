@@ -1,0 +1,16 @@
+{
+  "project_type": "Full-stack logistics SaaS monorepo (Node.js Express API + React Native Expo mobile + React Vite admin + Docker infra)",
+  "language": "TypeScript",
+  "build_system": "npm workspaces, Docker Compose, tsc for typechecking",
+  "test_framework": "Jest/Vitest (to be set up), runtime smoke tests via curl/scripts",
+  "build_command": "npx tsc --noEmit (per package)",
+  "test_command": "npm test (per package) + runtime smoke via scripts",
+  "verification_instructions": "1. Run tsc --noEmit in backend/, mobile/, admin/ to typecheck. 2. Run smoke test script for geocoding, carrier detect, refreshGeocode. 3. Docker compose build for infra validation.",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "npm install in each package (backend, admin, mobile). Node.js 22 via nvm.",
+  "environment_constraints": "OPEN_INTERNET - full access. Node.js 22 available via nvm. TypeScript available globally.",
+  "contribution_requirements": "Monorepo layout: backend/, mobile/, admin/, infra/. TypeScript throughout. Express API at /api/v1. Expo for mobile. Vite for admin.",
+  "key_patterns": "Greenfield build. Follow README conventions: Express+TS backend on port 4000, Nginx on 8080, MongoDB 27017, Postgres 5432, Redis 6379, OSRM 5000. JWT auth. Docker Compose for services.",
+  "relevant_files": ["README.md"],
+  "directory_structure": "route-buddy/ with backend/, mobile/, admin/, infra/, docs/ directories (to be created)"
+}

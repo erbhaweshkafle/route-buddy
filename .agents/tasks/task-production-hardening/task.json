@@ -1,0 +1,7 @@
+{
+  "task_id": "task-production-hardening",
+  "task_description": "Production hardening for route-buddy: Build full backend with geocoding/carrier detection/address normalization/seed system, mobile app with RouteGenerateScreen Fix address UX, admin panel with Source filter, production infrastructure with TLS/auth/backups, and runtime smoke tests.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005"],
+  "blocked_reason": null
+}
