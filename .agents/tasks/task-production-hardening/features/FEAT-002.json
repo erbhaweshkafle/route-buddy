@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "Mobile app (React Native Expo) with RouteGenerateScreen featuring 'Fix address' inline action and carrier auto-detect on scan",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Create mobile/ directory with package.json (expo, react-native, @react-navigation/native, @react-navigation/stack, axios, react-native-maps deps), tsconfig.json for Expo",
     "Create mobile/App.tsx with NavigationContainer and Stack.Navigator",
