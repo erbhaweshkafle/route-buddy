@@ -1,0 +1,33 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Admin panel (React + Vite) with Source dropdown filter (All / Real / Demo) on Users, Parcels, Subscriptions pages",
+  "status": "completed",
+  "steps": [
+    "Create admin/ directory with package.json (react, react-dom, vite, @vitejs/plugin-react, typescript, axios, react-router-dom deps), tsconfig.json (strict, jsx react-jsx), vite.config.ts",
+    "Create admin/index.html as Vite entry point",
+    "Create admin/src/main.tsx mounting React app with BrowserRouter",
+    "Create admin/src/App.tsx with routes: /users, /parcels, /subscriptions, /dashboard",
+    "Create admin/src/components/SourceFilter.tsx: Reusable dropdown component with options 'All', 'Real', 'Demo'. Emits selected value to parent. Styled as a select element with label 'Source:'",
+    "Create admin/src/pages/UsersPage.tsx: Fetches GET /api/v1/users?source={filter}. Renders table of users. Includes SourceFilter component at top. When filter changes, re-fetches with new source param.",
+    "Create admin/src/pages/ParcelsPage.tsx: Fetches GET /api/v1/parcels?source={filter}. Renders table of parcels with tracking number, carrier, address, geocode status. Includes SourceFilter component.",
+    "Create admin/src/pages/SubscriptionsPage.tsx: Fetches GET /api/v1/subscriptions?source={filter}. Renders table. Includes SourceFilter component.",
+    "Create admin/src/pages/DashboardPage.tsx: Simple dashboard placeholder with links to other pages",
+    "Create admin/src/services/api.ts: Axios instance with base URL config, typed API methods",
+    "Create admin/src/types/index.ts: TypeScript interfaces matching backend models",
+    "Ensure TypeScript compiles cleanly with npx tsc --noEmit"
+  ],
+  "acceptance_criteria": [
+    "Running npx tsc --noEmit in admin/ produces zero errors",
+    "SourceFilter component renders dropdown with All/Real/Demo options on Users, Parcels, and Subscriptions pages",
+    "Changing the Source filter triggers a new API call with the selected source query parameter",
+    "Each page renders a data table with appropriate columns for its entity type",
+    "API service properly types requests and responses"
+  ],
+  "verification": [
+    "Run: cd /projects/sandbox/route-buddy/admin && npm install && npx tsc --noEmit",
+    "Verify zero TypeScript errors"
+  ],
+  "blocked_reason": null,
+  "findings": "tsconfig.node.json requires composite:true (not noEmit) when used as a project reference. vite-env.d.ts added for import.meta.env typing. npm install completed successfully with 142 packages."
+}

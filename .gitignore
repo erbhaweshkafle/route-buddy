@@ -1,0 +1,15 @@
+# Environment files (use .example variants as templates)
+.env.docker
+.env.localhost
+.env.production
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Temp files
+*.log
+*.tmp
+.DS_Store

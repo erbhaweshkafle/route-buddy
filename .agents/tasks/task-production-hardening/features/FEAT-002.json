@@ -1,0 +1,31 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Mobile app (React Native Expo) with RouteGenerateScreen featuring 'Fix address' inline action and carrier auto-detect on scan",
+  "status": "completed",
+  "steps": [
+    "Create mobile/ directory with package.json (expo, react-native, @react-navigation/native, @react-navigation/stack, axios, react-native-maps deps), tsconfig.json for Expo",
+    "Create mobile/App.tsx with NavigationContainer and Stack.Navigator",
+    "Create mobile/src/screens/RouteGenerateScreen.tsx: Shows list of parcels for route generation. Each parcel card shows address, tracking number, carrier. If geocodeStatus is 'failed' or 'pending', show an inline 'Fix address' button/action. Tapping 'Fix address' opens an inline TextInput for the user to correct the address, with a 'Save & Re-geocode' button that calls POST /api/v1/parcels/:id/refreshGeocode with the corrected address.",
+    "Create mobile/src/screens/ScanScreen.tsx: Placeholder scan screen that accepts tracking number input and auto-detects carrier using the same logic as backend (TBA=Amazon, 9400=USPS, 1Z=UPS, numeric=FedEx). Display detected carrier badge.",
+    "Create mobile/src/components/ParcelCard.tsx: Reusable card component showing parcel info with conditional 'Fix address' action",
+    "Create mobile/src/components/CarrierBadge.tsx: Badge component showing carrier name + icon placeholder",
+    "Create mobile/src/services/api.ts: Axios instance configured with base URL from env, methods for getParcels, refreshGeocode, createParcel",
+    "Create mobile/src/services/carrierDetect.ts: Client-side carrier detection (mirrors backend logic) for instant feedback before server round-trip",
+    "Create mobile/src/types/index.ts: TypeScript types for Parcel, Address, CarrierInfo matching backend",
+    "Ensure TypeScript compiles cleanly with npx tsc --noEmit"
+  ],
+  "acceptance_criteria": [
+    "Running npx tsc --noEmit in mobile/ produces zero errors",
+    "RouteGenerateScreen component renders parcel list with conditional 'Fix address' inline action for parcels with failed/pending geocode",
+    "Fix address flow: TextInput appears inline, user edits address, 'Save & Re-geocode' button calls refreshGeocode API",
+    "ScanScreen auto-detects carrier from tracking number input and shows CarrierBadge",
+    "All TypeScript types are properly shared/mirrored between mobile and backend"
+  ],
+  "verification": [
+    "Run: cd /projects/sandbox/route-buddy/mobile && npm install && npx tsc --noEmit",
+    "Verify zero TypeScript errors"
+  ],
+  "blocked_reason": null,
+  "findings": "All TypeScript files compile cleanly with npx tsc --noEmit. Used Expo 52 with React Native 0.76.6 and React Navigation 7. tsconfig uses moduleResolution: bundler with skipLibCheck: true for compatibility. 913 packages installed. Package uses react-native-screens and react-native-safe-area-context for navigation. Mock data provided as fallback in RouteGenerateScreen when API is not available."
+}

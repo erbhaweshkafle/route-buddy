@@ -1,0 +1,27 @@
+{
+  "id": "FEAT-005",
+  "type": "chore",
+  "description": "Runtime smoke tests: geocoding service (Nominatim + stub), carrier detection, and refreshGeocode endpoint validation scripts",
+  "status": "completed",
+  "steps": [
+    "Create backend/tests/smoke/geocoding.test.ts: Import geocoding service, test NominatimProvider with a known address (14001 Briarchip St, Laurel MD 20707) returns valid lat/lng in expected range (roughly 39.08/-76.87). Test StubProvider returns fixed coordinates. Use simple assertion (throw on failure) - no test framework dependency required.",
+    "Create backend/tests/smoke/carrierDetection.test.ts: Import carrier detection, test TBA123456789012 => Amazon, 9400111899223100001234 => USPS IMpb, 1Z999AA10123456784 => UPS, 123456789012 => FedEx. Assert carrier, format, confidence fields.",
+    "Create backend/tests/smoke/refreshGeocode.test.ts: Spin up Express app (in-memory, no real DB), mock Mongoose model, test POST /api/v1/parcels/:id/refreshGeocode returns 200 with updated geocode data when GEOCODE_PROVIDER=stub.",
+    "Create backend/tests/smoke/run-smoke.ts: Runner script that executes all smoke tests sequentially using ts-node/tsx, reports pass/fail for each, exits with code 1 if any fail.",
+    "Add 'test:smoke' script to backend/package.json: 'tsx tests/smoke/run-smoke.ts'",
+    "Run the smoke tests and verify they pass (geocoding test may need GEOCODE_PROVIDER=stub for deterministic results in CI)"
+  ],
+  "acceptance_criteria": [
+    "Smoke test for geocoding validates both Nominatim (with real address) and stub provider",
+    "Smoke test for carrier detection validates all four carrier patterns (Amazon TBA, USPS IMpb, UPS 1Z, FedEx numeric)",
+    "Smoke test for refreshGeocode validates the endpoint response structure",
+    "run-smoke.ts runs all tests and reports individual pass/fail status",
+    "GEOCODE_PROVIDER=stub npm run test:smoke exits with code 0"
+  ],
+  "verification": [
+    "Run: cd /projects/sandbox/route-buddy/backend && GEOCODE_PROVIDER=stub npx tsx tests/smoke/run-smoke.ts",
+    "Verify all smoke tests pass with exit code 0"
+  ],
+  "blocked_reason": null,
+  "findings": "Added tsx as devDependency since it was not installed in the project. The getGeocodingProvider function does not accept a parameter - it reads from config which is set at module load. Tests verify provider classes directly via instanceof. All 3 smoke test suites pass with GEOCODE_PROVIDER=stub."
+}

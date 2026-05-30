@@ -1,0 +1,41 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Backend skeleton with geocoding service, carrier detection, address normalization, auto-geocode on parcel create, refreshGeocode endpoint, seed flags on models, and admin source filter support",
+  "status": "completed",
+  "steps": [
+    "Create backend/ directory with package.json (name: @route-buddy/backend, typescript, express, mongoose, pg, redis, axios deps), tsconfig.json (strict mode, ES2022 target, NodeNext module)",
+    "Create backend/src/app.ts with Express app setup: cors, json body parser, error handler middleware, /api/v1 router mount",
+    "Create backend/src/server.ts as entry point: connect to Mongo, Postgres, Redis; start Express on PORT (default 4000)",
+    "Create backend/src/config/index.ts with env vars: PORT, MONGO_URI, POSTGRES_URI, REDIS_URL, GEOCODE_PROVIDER (default 'nominatim'), NOMINATIM_BASE_URL",
+    "Create backend/src/models/Parcel.ts Mongoose schema: trackingNumber, carrier, status, address (street, city, state, zip, lat, lng, geocodeStatus, geocodedAt), seed (Boolean, default false), createdAt, updatedAt",
+    "Create backend/src/models/User.ts Mongoose schema: phone, name, email, role (driver/admin), seed (Boolean, default false), createdAt, updatedAt",
+    "Create backend/src/models/Subscription.ts Mongoose schema: userId, plan, status, seed (Boolean, default false), createdAt, updatedAt",
+    "Create backend/src/services/geocoding.ts: GeocodingProvider interface with geocode(address: string) => Promise<{lat, lng}>. NominatimProvider class using axios to query Nominatim. StubProvider returning fixed coords. Factory function getGeocodingProvider() that reads GEOCODE_PROVIDER env var.",
+    "Create backend/src/services/carrierDetection.ts: detectCarrier(trackingNumber: string) => CarrierInfo. Rules: TBA prefix => Amazon, starts with 9400/9200/9300 + 20-34 digits => USPS IMpb, 1Z => UPS, numeric 12-22 digits => FedEx. Return {carrier, format, confidence}.",
+    "Create backend/src/services/addressNormalization.ts: normalizeAddress(raw: string) => NormalizedAddress. Parse street, city, state, zip. Standardize state abbreviations, trim whitespace, title-case street names.",
+    "Create backend/src/middleware/autoGeocode.ts: Express middleware that triggers geocoding after parcel creation - calls geocoding service, updates parcel with lat/lng/geocodeStatus",
+    "Create backend/src/routes/parcels.ts: POST /api/v1/parcels (create parcel with auto-geocode + carrier detection), GET /api/v1/parcels (list with ?source=all|real|demo filter based on seed field), POST /api/v1/parcels/:id/refreshGeocode (re-geocode a parcel)",
+    "Create backend/src/routes/users.ts: GET /api/v1/users (list with ?source filter), POST /api/v1/users",
+    "Create backend/src/routes/subscriptions.ts: GET /api/v1/subscriptions (list with ?source filter)",
+    "Create backend/src/routes/health.ts: GET /api/v1/health returning status of Mongo, Postgres, Redis connections",
+    "Create backend/src/types/index.ts with shared TypeScript interfaces: Address, GeocodedAddress, CarrierInfo, NormalizedAddress, ParcelDocument, UserDocument, SubscriptionDocument",
+    "Create backend/src/seed/seeder.ts: Seed script that inserts users and parcels with seed:true. Use real addresses: Briarchip St cluster in Laurel MD (e.g., 14001 Briarchip St, 14003 Briarchip St, 14005 Briarchip St, Laurel MD 20707) and addresses in Burtonsville MD (e.g., 15200 Old Columbia Pike, Burtonsville MD 20866). Use real tracking formats: TBA followed by 12 digits for Amazon, 9400111899223 + remaining digits for USPS IMpb.",
+    "Ensure all TypeScript compiles cleanly with npx tsc --noEmit"
+  ],
+  "acceptance_criteria": [
+    "Running npx tsc --noEmit in backend/ produces zero errors",
+    "Geocoding service returns coordinates when provider is 'nominatim' and returns stub coords when GEOCODE_PROVIDER=stub",
+    "Carrier detection correctly identifies TBA* as Amazon, 9400* as USPS IMpb, 1Z* as UPS",
+    "Parcel model has seed boolean field defaulting to false",
+    "Seeder inserts records with seed:true using Briarchip St Laurel MD addresses and TBA/USPS tracking formats",
+    "GET /api/v1/parcels?source=demo returns only seed:true parcels, ?source=real returns only seed:false",
+    "POST /api/v1/parcels/:id/refreshGeocode endpoint exists and re-geocodes the parcel"
+  ],
+  "verification": [
+    "Run: cd /projects/sandbox/route-buddy/backend && npm install && npx tsc --noEmit",
+    "Verify zero TypeScript errors"
+  ],
+  "blocked_reason": null,
+  "findings": "All TypeScript files compile cleanly with npx tsc --noEmit. Node.js 22 with npm used. Installed 145 packages. Package lock file (package-lock.json) is generated but not committed - only source files committed."
+}
