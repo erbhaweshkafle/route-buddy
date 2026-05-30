@@ -2,7 +2,7 @@
   "id": "FEAT-005",
   "type": "chore",
   "description": "Runtime smoke tests: geocoding service (Nominatim + stub), carrier detection, and refreshGeocode endpoint validation scripts",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Create backend/tests/smoke/geocoding.test.ts: Import geocoding service, test NominatimProvider with a known address (14001 Briarchip St, Laurel MD 20707) returns valid lat/lng in expected range (roughly 39.08/-76.87). Test StubProvider returns fixed coordinates. Use simple assertion (throw on failure) - no test framework dependency required.",
     "Create backend/tests/smoke/carrierDetection.test.ts: Import carrier detection, test TBA123456789012 => Amazon, 9400111899223100001234 => USPS IMpb, 1Z999AA10123456784 => UPS, 123456789012 => FedEx. Assert carrier, format, confidence fields.",
