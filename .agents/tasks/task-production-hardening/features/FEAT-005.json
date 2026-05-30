@@ -2,7 +2,7 @@
   "id": "FEAT-005",
   "type": "chore",
   "description": "Runtime smoke tests: geocoding service (Nominatim + stub), carrier detection, and refreshGeocode endpoint validation scripts",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Create backend/tests/smoke/geocoding.test.ts: Import geocoding service, test NominatimProvider with a known address (14001 Briarchip St, Laurel MD 20707) returns valid lat/lng in expected range (roughly 39.08/-76.87). Test StubProvider returns fixed coordinates. Use simple assertion (throw on failure) - no test framework dependency required.",
     "Create backend/tests/smoke/carrierDetection.test.ts: Import carrier detection, test TBA123456789012 => Amazon, 9400111899223100001234 => USPS IMpb, 1Z999AA10123456784 => UPS, 123456789012 => FedEx. Assert carrier, format, confidence fields.",
@@ -23,5 +23,5 @@
     "Verify all smoke tests pass with exit code 0"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "Added tsx as devDependency since it was not installed in the project. The getGeocodingProvider function does not accept a parameter - it reads from config which is set at module load. Tests verify provider classes directly via instanceof. All 3 smoke test suites pass with GEOCODE_PROVIDER=stub."
 }
